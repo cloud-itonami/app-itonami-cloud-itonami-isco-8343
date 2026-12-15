@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8343
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.craneoperationsisco8343.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8343")
+  (:iri-base "https://itonami.cloud/ns/crane-operations-isco-8343#")
+
+  (class :crane-operations-isco-8343/LiftRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/liftRecordId)
+    (:required [:crane-operations-isco-8343/liftRecordId :crane-operations-isco-8343/loadWeightKg :crane-operations-isco-8343/craneCapacityKg :crane-operations-isco-8343/operatorId :crane-operations-isco-8343/liftTimestamp :crane-operations-isco-8343/governorApproved :crane-operations-isco-8343/riggingLogId :crane-operations-isco-8343/governorPolicyId :crane-operations-isco-8343/auditEntryId :crane-operations-isco-8343/operatorCredentialId])
+    (:invariant "forall lift in LiftRecord: lift.governorApproved == true -> lift.loadWeightKg <= craneAsset.maxCapacityKg or humanSignoffRequired")
+    (:meaning "Enforces that no lift record with loadWeightKg exceeding craneCapacityKg can be approved without human sign-off."))
+
+  (class :crane-operations-isco-8343/RiggingLogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/riggingLogId)
+    (:required [:crane-operations-isco-8343/riggingLogId :crane-operations-isco-8343/inspectionResult :crane-operations-isco-8343/defectCount :crane-operations-isco-8343/inspectionTimestamp :crane-operations-isco-8343/robotOperatorId])
+    (:invariant "forall entry in AuditLedgerEntry: no update action may modify entry.eventTimestamp or entry.decisionOutcome")
+    (:meaning "Guarantees that audit ledger entries are append-only and cannot be modified after creation."))
+
+  (class :crane-operations-isco-8343/CraneAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/craneAssetId)
+    (:required [:crane-operations-isco-8343/craneAssetId :crane-operations-isco-8343/craneType :crane-operations-isco-8343/maxCapacityKg :crane-operations-isco-8343/lastMaintenanceDate :crane-operations-isco-8343/operationalStatus :crane-operations-isco-8343/liftRecordId])
+    (:invariant "forall lift in LiftRecord: lift.operatorId -> operatorCredential.isAuthorized == true and operatorCredential.credentialExpiry > lift.liftTim")
+    (:meaning "Prevents lift proposals from operators whose credentials have expired."))
+
+  (class :crane-operations-isco-8343/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/governorPolicyId)
+    (:required [:crane-operations-isco-8343/governorPolicyId :crane-operations-isco-8343/policySeverity :crane-operations-isco-8343/requiresHumanSignoff :crane-operations-isco-8343/policyDescription :crane-operations-isco-8343/activationTimestamp])
+    (:invariant "forall lift in LiftRecord: exists riggingLog in RiggingLogEntry where riggingLog.inspectionResult == 'pass' and riggingLog.inspectionTimesta")
+    (:meaning "Requires that a valid rigging inspection exists before any lift can be proposed."))
+
+  (class :crane-operations-isco-8343/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/auditEntryId)
+    (:required [:crane-operations-isco-8343/auditEntryId :crane-operations-isco-8343/eventType :crane-operations-isco-8343/actorId :crane-operations-isco-8343/eventTimestamp :crane-operations-isco-8343/decisionOutcome])
+    (:invariant "forall policy in GovernorPolicy: policy.policySeverity == 'safety-critical' -> policy.requiresHumanSignoff == true")
+    (:meaning "Ensures that safety-critical governor policies always take precedence over lower-severity policies."))
+
+  (class :crane-operations-isco-8343/OperatorCredential
+    (:extends [:kotoba/Resource])
+    (:implements [:crane-operations-isco-8343/DomainGovernedArtifact])
+    (:primary-key :crane-operations-isco-8343/operatorCredentialId)
+    (:required [:crane-operations-isco-8343/operatorCredentialId :crane-operations-isco-8343/iscoCode :crane-operations-isco-8343/qualificationLevel :crane-operations-isco-8343/credentialExpiry :crane-operations-isco-8343/isAuthorized])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A credential record for a crane operator or robot operator, tracking ISCO-08 8343 qualification and authorization status."))
+
+  (relation :crane-operations-isco-8343/liftRecordForCrane
+    (:from :crane-operations-isco-8343/LiftRecord)
+    (:to :crane-operations-isco-8343/CraneAsset)
+    (:foreign-key :crane-operations-isco-8343/liftRecordId))
+
+  (relation :crane-operations-isco-8343/riggingLogPrecedesLift
+    (:from :crane-operations-isco-8343/RiggingLogEntry)
+    (:to :crane-operations-isco-8343/LiftRecord)
+    (:foreign-key :crane-operations-isco-8343/riggingLogId))
+
+  (relation :crane-operations-isco-8343/governorPolicyGatesLift
+    (:from :crane-operations-isco-8343/GovernorPolicy)
+    (:to :crane-operations-isco-8343/LiftRecord)
+    (:foreign-key :crane-operations-isco-8343/governorPolicyId))
+
+  (relation :crane-operations-isco-8343/auditLedgerRecordsAction
+    (:from :crane-operations-isco-8343/AuditLedgerEntry)
+    (:to :crane-operations-isco-8343/LiftRecord)
+    (:foreign-key :crane-operations-isco-8343/auditEntryId))
+
+  (relation :crane-operations-isco-8343/operatorCredentialAuthorizesLift
+    (:from :crane-operations-isco-8343/OperatorCredential)
+    (:to :crane-operations-isco-8343/LiftRecord)
+    (:foreign-key :crane-operations-isco-8343/operatorCredentialId))
+
+  (action :crane-operations-isco-8343/propose-lift
+    (:target :crane-operations-isco-8343/LiftRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "The rigging-log robot proposes a new lift record with load weight and crane configuration for governor review."))
+
+  (action :crane-operations-isco-8343/approve-lift
+    (:target :crane-operations-isco-8343/LiftRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "A human operator or the governor approves a proposed lift that meets all safety thresholds."))
+
+  (action :crane-operations-isco-8343/reject-lift
+    (:target :crane-operations-isco-8343/LiftRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "The Crane Operations Governor or a human reviewer rejects a proposed lift due to capacity or safety concerns."))
+
+  (action :crane-operations-isco-8343/log-rigging-inspection
+    (:target :crane-operations-isco-8343/RiggingLogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "The load-inspection robot records a pre-lift rigging inspection result and defect count."))
+
+  (action :crane-operations-isco-8343/renew-operator-credential
+    (:target :crane-operations-isco-8343/OperatorCredential)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Renews an operator's ISCO-08 8343 qualification credential before expiry."))
+
+  (action :crane-operations-isco-8343/decommission-crane
+    (:target :crane-operations-isco-8343/CraneAsset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a crane asset as decommissioned and removes it from the active equipment ledger."))
+
+)
