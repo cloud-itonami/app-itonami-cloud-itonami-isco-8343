@@ -8,20 +8,26 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace approveLift {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    auditEntryId: {
-      displayName: 'AuditEntryId';
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    craneCapacityKg: {
-      displayName: 'CraneCapacityKg';
+    codebookDigest: {
+      displayName: 'CodebookDigest';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,52 +53,34 @@ export namespace approveLift {
       nullable: false;
       type: 'string';
     };
-    governorApproved: {
-      displayName: 'GovernorApproved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    governorPolicyId: {
-      displayName: 'GovernorPolicyId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    liftRecordId: {
-      displayName: 'LiftRecordId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    liftTimestamp: {
-      displayName: 'LiftTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    loadWeightKg: {
-      displayName: 'LoadWeightKg';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
-      type: 'double';
-    };
-    operatorCredentialId: {
-      displayName: 'OperatorCredentialId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    operatorId: {
-      displayName: 'OperatorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    riggingLogId: {
-      displayName: 'RiggingLogId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -110,12 +98,14 @@ export namespace approveLift {
   };
 
   /**
-   * A human operator or the governor approves a proposed lift that meets all safety thresholds.
+   * Confirm ISCO-8343 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
-    readonly auditEntryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
 
-    readonly craneCapacityKg: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -125,21 +115,15 @@ export namespace approveLift {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly governorPolicyId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly liftRecordId: ActionParam.PrimitiveType<'string'>;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly liftTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly loadWeightKg: ActionParam.PrimitiveType<'double'>;
-
-    readonly operatorCredentialId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly operatorId: ActionParam.PrimitiveType<'string'>;
-
-    readonly riggingLogId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -149,72 +133,70 @@ export namespace approveLift {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * A human operator or the governor approves a proposed lift that meets all safety thresholds.
+     * Confirm ISCO-8343 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: approveLift.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<approveLift.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * A human operator or the governor approves a proposed lift that meets all safety thresholds.
+ * Confirm ISCO-8343 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [auditEntryId]
- * @param {ActionParam.PrimitiveType<"double">} craneCapacityKg
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [governorApproved]
- * @param {ActionParam.PrimitiveType<"string">} [governorPolicyId]
- * @param {ActionParam.PrimitiveType<"string">} liftRecordId
- * @param {ActionParam.PrimitiveType<"timestamp">} [liftTimestamp]
- * @param {ActionParam.PrimitiveType<"double">} loadWeightKg
- * @param {ActionParam.PrimitiveType<"string">} [operatorCredentialId]
- * @param {ActionParam.PrimitiveType<"string">} operatorId
- * @param {ActionParam.PrimitiveType<"string">} [riggingLogId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface approveLift extends ActionDefinition<approveLift.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'approveLift';
-    description: 'A human operator or the governor approves a proposed lift that meets all safety thresholds.';
-    displayName: 'Approve Lift';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISCO-8343 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      LiftRecord: {
+      Isco8343SchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: approveLift.ParamsDefinition;
-    rid: 'ri.action.approve-lift';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'approve-lift';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: approveLift.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'approveLift';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'approve-lift';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const approveLift: approveLift = {
-  apiName: 'approveLift',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'approve-lift',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };
