@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LiftRecord } from './LiftRecord.js';
+import type { Isco8343SchemeEntry } from './Isco8343SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CraneAsset {
+export namespace Isco8343Receipt {
   export type PropertyKeys =
-    | 'craneAssetId'
-    | 'craneType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastMaintenanceDate'
-    | 'liftRecordId'
-    | 'maxCapacityKg'
-    | 'operationalStatus'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly craneAsset: $SingleLinkAccessor<LiftRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco8343SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CraneAssetId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly craneAssetId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'CraneType'
-     */
-    readonly craneType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +70,39 @@ export namespace CraneAsset {
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastMaintenanceDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LiftRecordId'
+     *   display name: 'ReceiptId'
      */
-    readonly liftRecordId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MaxCapacityKg'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly maxCapacityKg: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperationalStatus'
+     *   display name: 'RootCid'
      */
-    readonly operationalStatus: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace CraneAsset {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CraneAsset, CraneAsset.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco8343Receipt, Isco8343Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CraneAsset.Props = keyof CraneAsset.Props,
-  > = $Osdk.Instance<CraneAsset, OPTIONS, K>;
+    K extends keyof Isco8343Receipt.Props = keyof Isco8343Receipt.Props,
+  > = $Osdk.Instance<Isco8343Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CraneAsset.Props = keyof CraneAsset.Props,
+    K extends keyof Isco8343Receipt.Props = keyof Isco8343Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CraneAsset extends $ObjectTypeDefinition {
+export interface Isco8343Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CraneAsset';
-  primaryKeyApiName: 'craneAssetId';
+  apiName: 'Isco8343Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CraneAsset.ObjectSet;
-    props: CraneAsset.Props;
-    linksType: CraneAsset.Links;
-    strictProps: CraneAsset.StrictProps;
-    requiredProps: 'craneAssetId';
-    apiName: 'CraneAsset';
-    description: "A physical crane or hoist unit registered in the practice's equipment ledger, with maintenance and capacity metadata.";
-    displayName: 'Crane Asset';
+    objectSet: Isco8343Receipt.ObjectSet;
+    props: Isco8343Receipt.Props;
+    linksType: Isco8343Receipt.Links;
+    strictProps: Isco8343Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco8343Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-8343.';
+    displayName: 'ISCO-8343 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,24 @@ export interface CraneAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      craneAsset: $ObjectMetadata.Link<LiftRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco8343SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'craneAssetId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CraneAssetId'
+       *   display name: 'CanonicalTargetId'
        */
-      craneAssetId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CraneType'
-       */
-      craneType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +205,39 @@ export interface CraneAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceDate'
+       *   display name: 'OntologyVerificationState'
        */
-      lastMaintenanceDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LiftRecordId'
+       *   display name: 'ReceiptId'
        */
-      liftRecordId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxCapacityKg'
+       *   display name: 'RepositoryAnchorId'
        */
-      maxCapacityKg: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperationalStatus'
+       *   display name: 'RootCid'
        */
-      operationalStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface CraneAsset extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CraneAsset';
+    rid: 'ri.Isco8343Receipt';
     status: 'ACTIVE';
-    titleProperty: 'craneAssetId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CraneAsset = {
+export const Isco8343Receipt = {
   type: 'object',
-  apiName: 'CraneAsset',
+  apiName: 'Isco8343Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'craneAssetId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CraneAsset',
+    rid: 'ri.Isco8343Receipt',
   },
-} satisfies CraneAsset & { internalDoNotUseMetadata: { rid: string } } as CraneAsset;
+} satisfies Isco8343Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco8343Receipt;
